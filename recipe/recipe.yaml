@@ -7,15 +7,20 @@ package:
   version: ${{ version }}
 
 source:
-  url: https://github.com/containers/kubernetes-mcp-server/archive/refs/tags/v${{ version }}.tar.gz
-  sha256: 13b71a7fc5fb0c7f5037b72187a19cbc83a53eb511e12ab1b4d962b48c57da36
-  target_directory: src
+  - url: https://github.com/containers/kubernetes-mcp-server/archive/refs/tags/v${{ version }}.tar.gz
+    sha256: 13b71a7fc5fb0c7f5037b72187a19cbc83a53eb511e12ab1b4d962b48c57da36
+    target_directory: src
+  # github.com/segmentio/asm is MIT-0, which go-licenses does not recognize
+  - url: https://raw.githubusercontent.com/segmentio/asm/v1.2.1/LICENSE
+    sha256: cca993712df289a5958bdef69031a5dac0f951ac15afeb313f9eeea55ed59443
+    file_name: LICENSE
+    target_directory: segmentio-asm-license
 
 build:
   number: 0
   script:
     - cd src
-    - go-licenses save ./cmd/kubernetes-mcp-server --save_path ../library_licenses
+    - go-licenses save ./cmd/kubernetes-mcp-server --save_path ../library_licenses --ignore github.com/segmentio/asm
     - if: unix
       then: go build -v -o $PREFIX/bin/kubernetes-mcp-server -ldflags="-s -w -X github.com/containers/kubernetes-mcp-server/pkg/version.Version=v${{ version }}" ./cmd/kubernetes-mcp-server
       else: go build -v -o %LIBRARY_BIN%\kubernetes-mcp-server.exe -ldflags="-s -X github.com/containers/kubernetes-mcp-server/pkg/version.Version=v${{ version }}" ./cmd/kubernetes-mcp-server
@@ -45,6 +50,7 @@ about:
   license_file:
     - src/LICENSE
     - library_licenses/
+    - segmentio-asm-license/LICENSE
   documentation: https://github.com/containers/kubernetes-mcp-server/tree/main/docs
   repository: https://github.com/containers/kubernetes-mcp-server
 
